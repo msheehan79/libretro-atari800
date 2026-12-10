@@ -127,5 +127,7 @@ extern UBYTE POKEY_poly17_lookup[16385];
 #if defined(__LIBRETRO__)
 void Retro_POKEY_StateSave(void);
 void Retro_POKEY_StateRead(void);
+void Audio_StateSave(void);
+void Audio_StateRead(void);
 #endif
 #endif /* POKEY_H_ */

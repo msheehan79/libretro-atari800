@@ -153,6 +153,19 @@ extern unsigned atari_devices[ 4 ];
 extern int UI_is_active;
 extern int CURRENT_TV;
 
+/* Module-level audio state for serialization in runahead mode */
+static double g_sample_accumulator = 0.0;
+
+double get_sample_accumulator(void)
+{
+   return g_sample_accumulator;
+}
+
+void set_sample_accumulator(double value)
+{
+   g_sample_accumulator = value;
+}
+
 void retro_sound_update(void)
 {
    /* Number of samples this frame. Audio is generated at a fixed 44100 Hz
@@ -160,7 +173,6 @@ void retro_sound_update(void)
     * per-frame count drifts against the true rate. Accumulate the
     * fractional remainder and emit floor() each frame, carrying the rest,
     * so the long-run output rate is exactly 44100 / fps. */
-   static double sample_accumulator = 0.0;
    static int16_t out[2048 * 2];           /* interleaved L/R, generous */
    const double fps   = (CURRENT_TV == Atari800_TV_PAL)
                         ? Atari800_FPS_PAL : Atari800_FPS_NTSC;
@@ -171,9 +183,9 @@ void retro_sound_update(void)
    if (UI_is_active)
       return;
 
-   sample_accumulator += exact;
-   frames = (int)sample_accumulator;       /* whole samples to emit now */
-   sample_accumulator -= frames;
+   g_sample_accumulator += exact;
+   frames = (int)g_sample_accumulator;       /* whole samples to emit now */
+   g_sample_accumulator -= frames;
 
    if (frames <= 0)
       return;

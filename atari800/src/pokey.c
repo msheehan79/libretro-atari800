@@ -954,4 +954,20 @@ void Retro_POKEY_StateRead(void)
 	Retro_ReadINT(&irq_15khz_phase, 1);
 #endif
 }
+
+void Audio_StateSave(void)
+{
+	extern double get_sample_accumulator(void);
+	double acc = get_sample_accumulator();
+	Retro_SaveDOUBLE(&acc, 1);
+}
+
+void Audio_StateRead(void)
+{
+	extern void set_sample_accumulator(double value);
+	double acc = 0.0;
+	Retro_ReadDOUBLE(&acc, 1);
+	set_sample_accumulator(acc);
+}
+
 #endif /* __LIBRETRO__ */

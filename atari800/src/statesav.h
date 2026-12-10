@@ -34,9 +34,11 @@ int Retro_ReadAtariState(const uint8_t* data, size_t size);
 void Retro_SaveUBYTE(const UBYTE* data, int num);
 void Retro_SaveUWORD(const UWORD* data, int num);
 void Retro_SaveINT(const int* data, int num);
+void Retro_SaveDOUBLE(const double* data, int num);
 void Retro_ReadUBYTE(UBYTE* data, int num);
 void Retro_ReadUWORD(UWORD* data, int num);
 void Retro_ReadINT(int* data, int num);
+void Retro_ReadDOUBLE(double* data, int num);
 void Retro_SaveFNAME(const char* filename);
 void Retro_ReadFNAME(char* filename);
 #endif

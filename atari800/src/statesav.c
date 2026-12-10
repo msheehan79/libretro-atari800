@@ -76,7 +76,7 @@ int Retro_SaveState_Size = 0;
 #include "xep80.h"
 #endif
 
-#define SAVE_VERSION_NUMBER 9 /* Version 9 adds Atari800_nframes */
+#define SAVE_VERSION_NUMBER 10 /* Version 10 adds audio sample_accumulator serialization */
 
 #if defined(MEMCOMPR) || defined(LIBATARI800)
 /* libatari800 pretends to care about libz but it doesn't */
@@ -244,6 +244,54 @@ void Retro_ReadINT(int* data, int num)
 		*data++ = temp;
 		num--;
 		Retro_SaveState_Size += 4;
+	}
+}
+
+void Retro_SaveDOUBLE(const double* data, int num)
+{
+	if (!state_stream || state_stream_error)
+		return;
+
+	while (num > 0)
+	{
+		union {
+			double d;
+			unsigned char bytes[8];
+		} u;
+		int i;
+		u.d = *data++;
+		for (i = 0; i < 8; i++) {
+			if (memstream_write(state_stream, &u.bytes[i], 1) != 1) {
+				state_stream_error = true;
+				break;
+			}
+		}
+		num--;
+		Retro_SaveState_Size += 8;
+	}
+}
+
+void Retro_ReadDOUBLE(double* data, int num)
+{
+	if (!state_stream || state_stream_error)
+		return;
+
+	while (num > 0)
+	{
+		union {
+			double d;
+			unsigned char bytes[8];
+		} u;
+		int i;
+		for (i = 0; i < 8; i++) {
+			if (memstream_read(state_stream, &u.bytes[i], 1) != 1) {
+				state_stream_error = true;
+				break;
+			}
+		}
+		*data++ = u.d;
+		num--;
+		Retro_SaveState_Size += 8;
 	}
 }
 
@@ -507,6 +555,7 @@ int Retro_SaveAtariState(uint8_t* data, size_t size, UBYTE SaveVerbose)
 	Retro_GTIA_StateSave();
 	Retro_PIA_StateSave();
 	Retro_POKEY_StateSave();
+	Audio_StateSave();  /* Audio sampling state for runahead */
 #ifdef XEP80_EMULATION
 	/* XEP80_StateSave(); */
 #else
@@ -569,6 +618,9 @@ int Retro_ReadAtariState(const uint8_t* data, size_t size)
 	Retro_GTIA_StateRead(StateVersion);
 	Retro_PIA_StateRead(StateVersion);
 	Retro_POKEY_StateRead();
+	if (StateVersion >= 10) {
+		Audio_StateRead();  /* Audio sampling state for runahead */
+	}
 	if (StateVersion >= 6) {
 #ifdef XEP80_EMULATION
 		/* XEP80_StateRead(); */
